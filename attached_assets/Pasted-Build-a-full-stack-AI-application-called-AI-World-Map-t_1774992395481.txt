@@ -1,0 +1,197 @@
+Build a full-stack AI application called **“AI World Map”** that evolves from a simple prompt-based chatbot into a **multi-agent system with RAG and automation**.
+
+### 🎯 Goal
+
+Create an interactive world map where each country is represented by an **AI Agent** that behaves like a real local person, with memory, tools, and real-time knowledge.
+
+---
+
+# 🌍 Frontend Requirements
+
+* Use **React + Vite**
+* Display interactive world map (Leaflet or react-simple-maps)
+* When a country is clicked:
+
+  * Open a chat panel
+  * Show country name + flag
+  * Load that country’s AI agent
+* Chat UI:
+
+  * Smooth animations
+  * Message history
+  * Suggested prompts (auto-generated)
+
+---
+
+# ⚙️ Backend Requirements (Node.js / Express or Fastify)
+
+Create a scalable backend with:
+
+## 1. Agent Layer
+
+Implement a **CountryAgent class**
+
+Each agent must include:
+
+* Personality (culture, tone, behavior)
+* Memory (store previous conversations per user)
+* Tools (functions the agent can call)
+* Goal (represent the country realistically)
+
+Example:
+class CountryAgent {
+constructor(country) {}
+async run(userMessage) {}
+}
+
+Create agents dynamically:
+
+* IndiaAgent
+* JapanAgent
+* USAAgent
+* etc.
+
+---
+
+## 2. RAG Layer (Retrieval-Augmented Generation)
+
+Implement a full RAG pipeline:
+
+### Data Sources:
+
+* Country culture data
+* Food data
+* Traditions
+* Basic facts
+* (optional) news API
+
+### Steps:
+
+1. Convert documents into embeddings
+2. Store in vector database (e.g., Pinecone / Supabase / local vector store)
+3. On user query:
+
+   * Retrieve relevant documents
+   * Inject into AI prompt
+   * Generate answer
+
+Flow:
+User Query → Retriever → Context → LLM → Response
+
+---
+
+## 3. Tools System (Agent Capabilities)
+
+Each agent should have tools like:
+
+* getCountryInfo()
+* getFoodData()
+* getCulturalFacts()
+* getLatestNews()
+* translateLanguage()
+
+Agents should decide when to use tools.
+
+---
+
+## 4. Memory System
+
+* Store chat history per user + country
+* Use database (MongoDB / PostgreSQL)
+* Maintain context across conversations
+
+---
+
+## 5. Automation Layer
+
+Add background automation:
+
+### Cron Jobs:
+
+* Daily update country data
+* Refresh embeddings
+* Fetch latest news
+
+### Smart Features:
+
+* Auto-generate country insights when user clicks
+* Suggest questions dynamically
+* Cache popular queries
+
+---
+
+# 🧠 AI Integration
+
+* Use an LLM (OpenAI or equivalent)
+* Prompt structure:
+
+System:
+"You are an AI agent representing [Country]. You behave like a local person with deep cultural knowledge."
+
+* Inject RAG context
+* Include memory
+
+---
+
+# 🧩 API Design
+
+POST /chat
+
+* country
+* message
+* userId
+
+GET /country-data
+GET /suggestions
+
+---
+
+# 🏗️ Final Architecture
+
+Frontend (React Map UI)
+↓
+Backend API
+↓
+Agent Layer (Country Agents)
+↓
+RAG Layer (Retriever + Vector DB)
+↓
+LLM (AI Model)
+↓
+Automation Layer (Cron Jobs + Background Tasks)
+
+---
+
+# 🚀 Extra Features (Optional but Preferred)
+
+* Voice interaction (text-to-speech per country accent)
+* Multi-language support
+* Real-time updates
+* Analytics (popular countries, questions)
+
+---
+
+# 🎯 Output Expectation
+
+* Clean modular code
+* Scalable architecture
+* Working frontend + backend
+* Example agents (India, Japan, USA)
+* RAG fully integrated
+* Automation running
+
+---
+
+# 🔥 Important
+
+This is NOT a simple chatbot.
+
+It must:
+
+* Use **real agents (not just prompts)**
+* Include **RAG (data retrieval before answering)**
+* Include **automation (background intelligence)**
+
+---
+
+Build this as a production-ready AI system.

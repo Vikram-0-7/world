@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { X, Send, RefreshCw, Utensils, MapPin, Sparkles, MessageSquare } from "lucide-react";
+import { X, Send, RefreshCw, Utensils, MapPin, Sparkles, MessageSquare, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +10,9 @@ import {
   useListOpenaiMessages, 
   useDeleteOpenaiConversation,
   getListOpenaiMessagesQueryKey,
-  getListOpenaiConversationsQueryKey
+  getListOpenaiConversationsQueryKey,
+  useGetCountrySuggestions,
+  getGetCountrySuggestionsQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -29,20 +31,28 @@ export function ChatPanel({
     query: { enabled: !!conversation?.id, queryKey: getListOpenaiMessagesQueryKey(conversation?.id!) }
   });
   
+  const { data: suggestionsData, isLoading: isLoadingSuggestions } = useGetCountrySuggestions(country.code, {
+    query: { enabled: !!country.code, queryKey: getGetCountrySuggestionsQueryKey(country.code) }
+  });
+  
   const createConv = useCreateOpenaiConversation();
   const deleteConv = useDeleteOpenaiConversation();
   
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamContent, setStreamContent] = useState("");
+  const [agentStatus, setAgentStatus] = useState("");
+  const [ragActive, setRagActive] = useState(false);
   
-  const [localMessages, setLocalMessages] = useState<{role: string, content: string}[]>([]);
+  const [localMessages, setLocalMessages] = useState<{role: string, content: string, ragActive?: boolean}[]>([]);
   
   useEffect(() => {
     setLocalMessages([]);
     setStreamContent("");
     setIsStreaming(false);
     setInput("");
+    setAgentStatus("");
+    setRagActive(false);
   }, [country.code]);
   
   useEffect(() => {
@@ -58,7 +68,7 @@ export function ChatPanel({
       const el = scrollRef.current;
       el.scrollTop = el.scrollHeight;
     }
-  }, [localMessages, streamContent]);
+  }, [localMessages, streamContent, agentStatus]);
 
   const handleSend = async () => {
     if (!input.trim() || isStreaming) return;
@@ -79,6 +89,9 @@ export function ChatPanel({
     
     setIsStreaming(true);
     setStreamContent("");
+    setAgentStatus("");
+    setRagActive(false);
+    let currentRagActive = false;
     
     try {
       const res = await fetch(`/api/openai/conversations/${convId}/messages`, {
@@ -102,22 +115,32 @@ export function ChatPanel({
             if (dataStr === '[DONE]') continue;
             try {
               const data = JSON.parse(dataStr);
-              if (data.content) {
+              if (data.type === "tool_call") {
+                setAgentStatus(`Using ${data.tool}...`);
+              } else if (data.type === "rag_context") {
+                currentRagActive = true;
+                setRagActive(true);
+              } else if (data.content) {
                 finalContent += data.content;
                 setStreamContent(finalContent);
+              } else if (data.done) {
+                setAgentStatus("");
               }
             } catch (e) {}
           }
         }
       }
       
-      setLocalMessages(prev => [...prev, { role: "assistant", content: finalContent }]);
+      setLocalMessages(prev => [...prev, { role: "assistant", content: finalContent, ragActive: currentRagActive }]);
       setStreamContent("");
+      setRagActive(false);
+      setAgentStatus("");
       queryClient.invalidateQueries({ queryKey: getListOpenaiMessagesQueryKey(convId) });
     } catch (e) {
       console.error(e);
     } finally {
       setIsStreaming(false);
+      setAgentStatus("");
     }
   };
 
@@ -127,6 +150,7 @@ export function ChatPanel({
       queryClient.invalidateQueries({ queryKey: getListOpenaiConversationsQueryKey() });
       setLocalMessages([]);
       setStreamContent("");
+      setAgentStatus("");
     }
   };
 
@@ -178,7 +202,7 @@ export function ChatPanel({
 
       {/* Chat Area */}
       <div className="flex-1 overflow-y-auto p-6 scroll-smooth space-y-6 relative z-10 custom-scrollbar" ref={scrollRef}>
-        {localMessages.length === 0 && !streamContent && (
+        {localMessages.length === 0 && !streamContent && !agentStatus && (
           <div className="h-full flex flex-col items-center justify-center text-center space-y-8 opacity-0 animate-in fade-in zoom-in duration-500 fill-mode-forwards">
             <div className="flex flex-col items-center gap-4">
               <div className="w-20 h-20 rounded-3xl bg-primary/10 flex items-center justify-center shadow-inner border border-primary/10 rotate-3 transition-transform hover:rotate-6">
@@ -194,19 +218,23 @@ export function ChatPanel({
             
             <div className="w-full space-y-2 mt-8">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">Start the conversation</p>
-              {[
-                `What's a typical day like in ${country.capital}?`,
-                `Tell me about ${country.tradition}.`,
-                `What's your absolute favorite local food?`
-              ].map((q, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setInput(q); handleSend(); }}
-                  className="w-full text-left p-4 rounded-2xl border border-border/50 bg-card/40 hover:bg-card hover:border-primary/40 text-sm transition-all text-muted-foreground hover:text-foreground shadow-sm hover:shadow-md"
-                >
-                  {q}
-                </button>
-              ))}
+              {isLoadingSuggestions ? (
+                <div className="space-y-3">
+                  <div className="h-14 w-full bg-card/40 rounded-2xl animate-pulse" />
+                  <div className="h-14 w-full bg-card/40 rounded-2xl animate-pulse" />
+                  <div className="h-14 w-full bg-card/40 rounded-2xl animate-pulse" />
+                </div>
+              ) : suggestionsData?.suggestions ? (
+                suggestionsData.suggestions.map((q, i) => (
+                  <button
+                    key={i}
+                    onClick={() => { setInput(q); handleSend(); }}
+                    className="w-full text-left p-4 rounded-2xl border border-border/50 bg-card/40 hover:bg-card hover:border-primary/40 text-sm transition-all text-muted-foreground hover:text-foreground shadow-sm hover:shadow-md"
+                  >
+                    {q}
+                  </button>
+                ))
+              ) : null}
             </div>
           </div>
         )}
@@ -214,30 +242,47 @@ export function ChatPanel({
         {localMessages.map((msg, i) => (
           <div key={i} className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}>
             <div 
-              className={`max-w-[85%] rounded-3xl px-5 py-3.5 shadow-sm ${
+              className={`max-w-[85%] rounded-3xl px-5 py-3.5 shadow-sm relative ${
                 msg.role === "user" 
                   ? "bg-primary text-primary-foreground rounded-tr-sm" 
                   : "bg-card/80 backdrop-blur-sm border border-border/60 text-card-foreground rounded-tl-sm"
               }`}
             >
               <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+              {msg.ragActive && (
+                <div className="absolute -top-2 -right-2 bg-accent text-accent-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-md shadow-sm border border-accent/20">
+                  RAG
+                </div>
+              )}
             </div>
           </div>
         ))}
         
-        {streamContent && (
-          <div className="flex flex-col items-start">
-            <div className="max-w-[85%] rounded-3xl px-5 py-3.5 shadow-sm bg-card/80 backdrop-blur-sm border border-border/60 text-card-foreground rounded-tl-sm">
-              <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{streamContent}</p>
-            </div>
-          </div>
-        )}
-        
-        {isStreaming && !streamContent && (
-          <div className="flex items-center gap-2.5 p-3 opacity-0 animate-in fade-in fill-mode-forwards">
-            <span className="w-2.5 h-2.5 rounded-full bg-primary/40 animate-pulse"></span>
-            <span className="w-2.5 h-2.5 rounded-full bg-primary/40 animate-pulse delay-150"></span>
-            <span className="w-2.5 h-2.5 rounded-full bg-primary/40 animate-pulse delay-300"></span>
+        {(streamContent || agentStatus || isStreaming) && (
+          <div className="flex flex-col items-start gap-2">
+            {agentStatus && (
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground bg-card/40 px-3 py-1.5 rounded-full border border-border/40">
+                <Loader2 className="w-3 h-3 animate-spin" />
+                {agentStatus}
+              </div>
+            )}
+            
+            {streamContent ? (
+              <div className="max-w-[85%] rounded-3xl px-5 py-3.5 shadow-sm bg-card/80 backdrop-blur-sm border border-border/60 text-card-foreground rounded-tl-sm relative">
+                <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{streamContent}</p>
+                {ragActive && (
+                  <div className="absolute -top-2 -right-2 bg-accent text-accent-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-md shadow-sm border border-accent/20">
+                    RAG
+                  </div>
+                )}
+              </div>
+            ) : isStreaming && !agentStatus ? (
+              <div className="flex items-center gap-2.5 p-3 opacity-0 animate-in fade-in fill-mode-forwards">
+                <span className="w-2.5 h-2.5 rounded-full bg-primary/40 animate-pulse"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-primary/40 animate-pulse delay-150"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-primary/40 animate-pulse delay-300"></span>
+              </div>
+            ) : null}
           </div>
         )}
       </div>

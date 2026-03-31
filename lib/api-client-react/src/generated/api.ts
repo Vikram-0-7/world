@@ -17,7 +17,9 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AnalyticsData,
   Country,
+  CountrySuggestions,
   CreateOpenaiConversationBody,
   HealthStatus,
   OpenaiConversation,
@@ -25,6 +27,7 @@ import type {
   OpenaiError,
   OpenaiMessage,
   SendOpenaiMessageBody,
+  TrackClickBody,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -266,6 +269,256 @@ export function useGetCountry<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetCountryQueryOptions(code, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get AI-generated suggested questions for a country
+ */
+export const getGetCountrySuggestionsUrl = (code: string) => {
+  return `/api/countries/${code}/suggestions`;
+};
+
+export const getCountrySuggestions = async (
+  code: string,
+  options?: RequestInit,
+): Promise<CountrySuggestions> => {
+  return customFetch<CountrySuggestions>(getGetCountrySuggestionsUrl(code), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCountrySuggestionsQueryKey = (code: string) => {
+  return [`/api/countries/${code}/suggestions`] as const;
+};
+
+export const getGetCountrySuggestionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCountrySuggestions>>,
+  TError = ErrorType<unknown>,
+>(
+  code: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCountrySuggestions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCountrySuggestionsQueryKey(code);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCountrySuggestions>>
+  > = ({ signal }) =>
+    getCountrySuggestions(code, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!code,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCountrySuggestions>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCountrySuggestionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCountrySuggestions>>
+>;
+export type GetCountrySuggestionsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get AI-generated suggested questions for a country
+ */
+
+export function useGetCountrySuggestions<
+  TData = Awaited<ReturnType<typeof getCountrySuggestions>>,
+  TError = ErrorType<unknown>,
+>(
+  code: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCountrySuggestions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCountrySuggestionsQueryOptions(code, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Track a country click event
+ */
+export const getTrackCountryClickUrl = () => {
+  return `/api/analytics/click`;
+};
+
+export const trackCountryClick = async (
+  trackClickBody: TrackClickBody,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getTrackCountryClickUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(trackClickBody),
+  });
+};
+
+export const getTrackCountryClickMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof trackCountryClick>>,
+    TError,
+    { data: BodyType<TrackClickBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof trackCountryClick>>,
+  TError,
+  { data: BodyType<TrackClickBody> },
+  TContext
+> => {
+  const mutationKey = ["trackCountryClick"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof trackCountryClick>>,
+    { data: BodyType<TrackClickBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return trackCountryClick(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type TrackCountryClickMutationResult = NonNullable<
+  Awaited<ReturnType<typeof trackCountryClick>>
+>;
+export type TrackCountryClickMutationBody = BodyType<TrackClickBody>;
+export type TrackCountryClickMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Track a country click event
+ */
+export const useTrackCountryClick = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof trackCountryClick>>,
+    TError,
+    { data: BodyType<TrackClickBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof trackCountryClick>>,
+  TError,
+  { data: BodyType<TrackClickBody> },
+  TContext
+> => {
+  return useMutation(getTrackCountryClickMutationOptions(options));
+};
+
+/**
+ * @summary Get analytics - popular countries and questions
+ */
+export const getGetAnalyticsUrl = () => {
+  return `/api/analytics`;
+};
+
+export const getAnalytics = async (
+  options?: RequestInit,
+): Promise<AnalyticsData> => {
+  return customFetch<AnalyticsData>(getGetAnalyticsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetAnalyticsQueryKey = () => {
+  return [`/api/analytics`] as const;
+};
+
+export const getGetAnalyticsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAnalytics>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getAnalytics>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAnalyticsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAnalytics>>> = ({
+    signal,
+  }) => getAnalytics({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAnalytics>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetAnalyticsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAnalytics>>
+>;
+export type GetAnalyticsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get analytics - popular countries and questions
+ */
+
+export function useGetAnalytics<
+  TData = Awaited<ReturnType<typeof getAnalytics>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getAnalytics>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetAnalyticsQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -700,7 +953,7 @@ export function useListOpenaiMessages<
 }
 
 /**
- * @summary Send a text message and receive a streaming text response
+ * @summary Send a message to the country agent (SSE stream)
  */
 export const getSendOpenaiMessageUrl = (id: number) => {
   return `/api/openai/conversations/${id}/messages`;
@@ -764,7 +1017,7 @@ export type SendOpenaiMessageMutationBody = BodyType<SendOpenaiMessageBody>;
 export type SendOpenaiMessageMutationError = ErrorType<unknown>;
 
 /**
- * @summary Send a text message and receive a streaming text response
+ * @summary Send a message to the country agent (SSE stream)
  */
 export const useSendOpenaiMessage = <
   TError = ErrorType<unknown>,

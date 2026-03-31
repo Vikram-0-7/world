@@ -19,16 +19,16 @@ export const HealthCheckResponse = zod.object({
  * @summary List all countries with AI agent metadata
  */
 export const ListCountriesResponseItem = zod.object({
-  code: zod.string().describe("ISO 3166-1 alpha-2 country code"),
+  code: zod.string(),
   name: zod.string(),
-  flag: zod.string().describe("Unicode flag emoji"),
+  flag: zod.string(),
   capital: zod.string(),
   continent: zod.string(),
   language: zod.string(),
   cuisine: zod.string(),
   tradition: zod.string(),
-  personality: zod.string().describe("Brief AI personality description"),
-  agentTone: zod.string().describe("Communication tone of the AI agent"),
+  personality: zod.string(),
+  agentTone: zod.string(),
 });
 export const ListCountriesResponse = zod.array(ListCountriesResponseItem);
 
@@ -40,16 +40,52 @@ export const GetCountryParams = zod.object({
 });
 
 export const GetCountryResponse = zod.object({
-  code: zod.string().describe("ISO 3166-1 alpha-2 country code"),
+  code: zod.string(),
   name: zod.string(),
-  flag: zod.string().describe("Unicode flag emoji"),
+  flag: zod.string(),
   capital: zod.string(),
   continent: zod.string(),
   language: zod.string(),
   cuisine: zod.string(),
   tradition: zod.string(),
-  personality: zod.string().describe("Brief AI personality description"),
-  agentTone: zod.string().describe("Communication tone of the AI agent"),
+  personality: zod.string(),
+  agentTone: zod.string(),
+});
+
+/**
+ * @summary Get AI-generated suggested questions for a country
+ */
+export const GetCountrySuggestionsParams = zod.object({
+  code: zod.coerce.string(),
+});
+
+export const GetCountrySuggestionsResponse = zod.object({
+  countryCode: zod.string(),
+  suggestions: zod.array(zod.string()),
+  cached: zod.boolean(),
+});
+
+/**
+ * @summary Track a country click event
+ */
+export const TrackCountryClickBody = zod.object({
+  countryCode: zod.string(),
+});
+
+/**
+ * @summary Get analytics - popular countries and questions
+ */
+export const GetAnalyticsResponse = zod.object({
+  popularCountries: zod.array(
+    zod.object({
+      countryCode: zod.string(),
+      countryName: zod.string(),
+      flag: zod.string(),
+      clicks: zod.number(),
+    }),
+  ),
+  totalConversations: zod.number(),
+  totalMessages: zod.number(),
 });
 
 /**
@@ -122,7 +158,7 @@ export const ListOpenaiMessagesResponse = zod.array(
 );
 
 /**
- * @summary Send a text message and receive a streaming text response
+ * @summary Send a message to the country agent (SSE stream)
  */
 export const SendOpenaiMessageParams = zod.object({
   id: zod.coerce.number(),

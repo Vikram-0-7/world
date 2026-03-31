@@ -70,10 +70,23 @@ artifacts-monorepo/
 - `artifacts/api-server/src/routes/countries.ts` — country routes
 - `artifacts/api-server/src/routes/openai.ts` — chat/AI routes
 
+## Agent Architecture
+
+### CountryAgent (`artifacts/api-server/src/agent/country-agent.ts`)
+Full agentic loop with OpenAI tool-calling. Tools: `getCountryFacts`, `getFoodInfo`, `getCulturalTraditions`, `getLocalPerspective`, `compareCountries`. Emits typed SSE events: `tool_call`, `tool_result`, `rag_context`, `content`, `done`.
+
+### RAG Layer (`artifacts/api-server/src/agent/rag.ts`)
+BM25-style keyword retriever — tokenizes the user query, scores knowledge chunks by term frequency + tag matching, returns top-k relevant chunks injected into the system prompt as "RETRIEVED KNOWLEDGE."
+
+### Knowledge Base (`artifacts/api-server/src/agent/knowledge-base.ts`)
+Rich structured knowledge chunks for 25+ countries covering: culture, food, history, festivals, daily life, work, technology, sports, language.
+
 ## Database Schema
 
 - `conversations` — chat sessions (id, title, country_code, created_at)
 - `messages` — chat messages (id, conversation_id, role, content, created_at)
+- `country_clicks` — analytics tracking per-country click events (id, country_code, clicked_at)
+- `suggestion_cache` — AI-generated suggested questions per country, cached 24h (id, country_code, suggestions JSON, generated_at, expires_at)
 
 ## TypeScript & Composite Projects
 

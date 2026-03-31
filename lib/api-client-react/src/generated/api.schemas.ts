@@ -10,20 +10,39 @@ export interface HealthStatus {
 }
 
 export interface Country {
-  /** ISO 3166-1 alpha-2 country code */
   code: string;
   name: string;
-  /** Unicode flag emoji */
   flag: string;
   capital: string;
   continent: string;
   language: string;
   cuisine: string;
   tradition: string;
-  /** Brief AI personality description */
   personality: string;
-  /** Communication tone of the AI agent */
   agentTone: string;
+}
+
+export interface CountrySuggestions {
+  countryCode: string;
+  suggestions: string[];
+  cached: boolean;
+}
+
+export interface TrackClickBody {
+  countryCode: string;
+}
+
+export interface CountryClickStat {
+  countryCode: string;
+  countryName: string;
+  flag: string;
+  clicks: number;
+}
+
+export interface AnalyticsData {
+  popularCountries: CountryClickStat[];
+  totalConversations: number;
+  totalMessages: number;
 }
 
 export interface OpenaiConversation {

@@ -7,18 +7,14 @@
  */
 
 export interface Country {
-  /** ISO 3166-1 alpha-2 country code */
   code: string;
   name: string;
-  /** Unicode flag emoji */
   flag: string;
   capital: string;
   continent: string;
   language: string;
   cuisine: string;
   tradition: string;
-  /** Brief AI personality description */
   personality: string;
-  /** Communication tone of the AI agent */
   agentTone: string;
 }

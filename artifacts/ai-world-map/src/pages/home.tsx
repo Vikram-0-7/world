@@ -1,15 +1,24 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Header } from "@/components/header";
 import { WorldMap } from "@/components/world-map";
 import { ChatPanel } from "@/components/chat-panel";
-import { Country, useListCountries, useListOpenaiConversations } from "@workspace/api-client-react";
+import { AnalyticsPanel } from "@/components/analytics-panel";
+import { Country, useListCountries, useListOpenaiConversations, useTrackCountryClick } from "@workspace/api-client-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 export default function Home() {
   const { data: countries = [], isLoading } = useListCountries();
   const { data: conversations = [] } = useListOpenaiConversations();
+  const trackClick = useTrackCountryClick();
   
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
+
+  const handleSelectCountry = (c: Country | null) => {
+    setSelectedCountry(c);
+    if (c) {
+      trackClick.mutate({ data: { countryCode: c.code } });
+    }
+  };
 
   return (
     <div className="w-full h-[100dvh] overflow-hidden bg-background">
@@ -24,10 +33,12 @@ export default function Home() {
         <WorldMap 
           countries={countries}
           selectedCountry={selectedCountry}
-          onSelectCountry={setSelectedCountry}
+          onSelectCountry={handleSelectCountry}
           conversations={conversations}
         />
       )}
+      
+      <AnalyticsPanel />
       
       <AnimatePresence>
         {selectedCountry && (
