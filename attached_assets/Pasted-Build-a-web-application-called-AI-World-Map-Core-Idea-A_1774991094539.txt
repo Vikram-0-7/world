@@ -1,0 +1,96 @@
+Build a web application called "AI World Map".
+
+Core Idea:
+An interactive world map where each country is represented by an AI agent. Each agent behaves like a person from that country and can answer questions about culture, lifestyle, opinions, and daily life.
+
+Main Features:
+
+1. Interactive World Map:
+
+* Use Mapbox or Leaflet
+* Display all countries
+* Each country has a clickable AI symbol/icon
+
+2. Country AI Agents:
+
+* Each country has its own AI personality
+* When clicked, open chat with that country’s AI
+
+3. AI Behavior Design:
+   Each country AI should respond based on:
+
+* Culture
+* Traditions
+* Lifestyle
+* Social behavior
+* Education/work style
+* Public mindset
+
+Example:
+
+* Japan AI → polite, disciplined, respectful tone
+* USA AI → casual, confident, diverse opinions
+* India AI → diverse, family-oriented, cultural mix
+
+4. Prompt Engineering (IMPORTANT):
+   Create a system prompt template like:
+
+"You are an AI representing a person from [Country].
+Speak naturally like a local.
+Include cultural insights, traditions, lifestyle, and opinions.
+Be realistic, not stereotypical.
+If unsure, give general widely accepted information."
+
+5. Chat System:
+
+* Chat UI for each country
+* Maintain conversation history
+* Show country name + flag
+
+6. Data Enrichment:
+
+* Preload each country with:
+
+  * Food
+  * Festivals
+  * Traditions
+  * Social habits
+
+7. UI/UX:
+
+* Clean modern UI
+* Map as main interface
+* Chat panel opens on click
+* Smooth animations
+
+8. Tech Stack:
+
+* Frontend: React.js
+* Backend: Node.js
+* Map: Mapbox GL JS / Leaflet
+* AI API: OpenAI / Gemini
+* Database: MongoDB (optional for chat history)
+
+9. Bonus Features:
+
+* Compare two countries (dual chat)
+* Voice interaction
+* "Travel advice mode"
+* Mood/personality slider
+
+Goal:
+Allow users to "talk to countries" and understand the world in an interactive way.
+
+Output Required:
+
+* Full code
+* Prompt templates for each country
+* Map integration
+* Chat UI
+* Step-by-step setup guide
+
+Ensure:
+
+* Beginner-friendly
+* Clean architecture
+* Scalable design

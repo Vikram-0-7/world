@@ -14,3 +14,121 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all countries with AI agent metadata
+ */
+export const ListCountriesResponseItem = zod.object({
+  code: zod.string().describe("ISO 3166-1 alpha-2 country code"),
+  name: zod.string(),
+  flag: zod.string().describe("Unicode flag emoji"),
+  capital: zod.string(),
+  continent: zod.string(),
+  language: zod.string(),
+  cuisine: zod.string(),
+  tradition: zod.string(),
+  personality: zod.string().describe("Brief AI personality description"),
+  agentTone: zod.string().describe("Communication tone of the AI agent"),
+});
+export const ListCountriesResponse = zod.array(ListCountriesResponseItem);
+
+/**
+ * @summary Get a specific country by ISO code
+ */
+export const GetCountryParams = zod.object({
+  code: zod.coerce.string(),
+});
+
+export const GetCountryResponse = zod.object({
+  code: zod.string().describe("ISO 3166-1 alpha-2 country code"),
+  name: zod.string(),
+  flag: zod.string().describe("Unicode flag emoji"),
+  capital: zod.string(),
+  continent: zod.string(),
+  language: zod.string(),
+  cuisine: zod.string(),
+  tradition: zod.string(),
+  personality: zod.string().describe("Brief AI personality description"),
+  agentTone: zod.string().describe("Communication tone of the AI agent"),
+});
+
+/**
+ * @summary List all conversations
+ */
+export const ListOpenaiConversationsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  countryCode: zod.string().optional(),
+  createdAt: zod.coerce.date(),
+});
+export const ListOpenaiConversationsResponse = zod.array(
+  ListOpenaiConversationsResponseItem,
+);
+
+/**
+ * @summary Create a new conversation
+ */
+export const CreateOpenaiConversationBody = zod.object({
+  title: zod.string(),
+  countryCode: zod.string().optional(),
+});
+
+/**
+ * @summary Get conversation with messages
+ */
+export const GetOpenaiConversationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetOpenaiConversationResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  countryCode: zod.string().optional(),
+  createdAt: zod.coerce.date(),
+  messages: zod.array(
+    zod.object({
+      id: zod.number(),
+      conversationId: zod.number(),
+      role: zod.string(),
+      content: zod.string(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+/**
+ * @summary Delete a conversation
+ */
+export const DeleteOpenaiConversationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List messages in a conversation
+ */
+export const ListOpenaiMessagesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListOpenaiMessagesResponseItem = zod.object({
+  id: zod.number(),
+  conversationId: zod.number(),
+  role: zod.string(),
+  content: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListOpenaiMessagesResponse = zod.array(
+  ListOpenaiMessagesResponseItem,
+);
+
+/**
+ * @summary Send a text message and receive a streaming text response
+ */
+export const SendOpenaiMessageParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SendOpenaiMessageBody = zod.object({
+  content: zod.string(),
+  countryCode: zod.string().optional(),
+});

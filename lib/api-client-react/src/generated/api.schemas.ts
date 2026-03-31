@@ -8,3 +8,57 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface Country {
+  /** ISO 3166-1 alpha-2 country code */
+  code: string;
+  name: string;
+  /** Unicode flag emoji */
+  flag: string;
+  capital: string;
+  continent: string;
+  language: string;
+  cuisine: string;
+  tradition: string;
+  /** Brief AI personality description */
+  personality: string;
+  /** Communication tone of the AI agent */
+  agentTone: string;
+}
+
+export interface OpenaiConversation {
+  id: number;
+  title: string;
+  countryCode?: string;
+  createdAt: string;
+}
+
+export interface OpenaiMessage {
+  id: number;
+  conversationId: number;
+  role: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface CreateOpenaiConversationBody {
+  title: string;
+  countryCode?: string;
+}
+
+export interface SendOpenaiMessageBody {
+  content: string;
+  countryCode?: string;
+}
+
+export interface OpenaiConversationWithMessages {
+  id: number;
+  title: string;
+  countryCode?: string;
+  createdAt: string;
+  messages: OpenaiMessage[];
+}
+
+export interface OpenaiError {
+  error: string;
+}
